@@ -1,0 +1,1421 @@
+﻿@using System.Text.Json
+@model Webtest.Controllers.MenuVm
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" />
+<link rel="stylesheet" href="css/swiper-bundle.min.css">
+<link href="css/Test/indextest.css" rel="stylesheet" />
+
+@{
+    ViewData["Title"] = "Foodorder";
+    string firstFoodSetId = Model.FoodSet != null && Model.FoodSet.Any()
+        ? Model.FoodSet.First().FoodSetId.ToString()
+        : null;
+}
+
+<div class="container">
+
+    <div class="title">
+        <h1>@Model.ShopName</h1>
+    </div>
+
+    <div class="description">
+        <p>
+            <i class="fa-solid fa-phone" style="color:limegreen"></i> Phone : @Model.ShopPhone | @Model.ShopStreet
+            @if (Model.ShopLatitude.HasValue && Model.ShopLongitude.HasValue)
+            {
+                <a href="#" class="map-link"
+                   data-lat="@Model.ShopLatitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   data-lng="@Model.ShopLongitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   data-shop="@Html.Raw(System.Net.WebUtility.HtmlEncode(Model.ShopName))">
+                    Directions
+                </a>
+            }
+            else
+            {
+                <span class="text-muted">ตำแหน่งร้านไม่พร้อมใช้งาน</span>
+            }
+        </p>
+        @if (Model.ShippingType == 0 || Model.ShippingType == 2)
+        {
+            <p><i class="fa-solid fa-clock" style="color:limegreen"></i> Estimated pick up time : @Model.TimeStartPickup - @Model.TimeEndPickup min</p>
+        }
+        @if (Model.ShippingType == 1 || Model.ShippingType == 2)
+        {
+            <p><i class="fa-solid fa-clock" style="color:limegreen"></i> Estimated delivery time : @Model.TimeStartDelivery - @Model.TimeEndDelivery min</p>
+        }
+        @foreach (var list in Model.SimpleList)
+        {
+            @if (((Model.ShippingType == 0) || (Model.ShippingType == 2)) && (Model.ToDay == list.Day) && (list.Active == true))
+            {
+                <p><i class="fa-solid fa-calendar-days" style="color:limegreen"></i> Menu Hour (@Model.ToDay) @list.TimeStart - @list.TimeEnd <a href="javascript:void(0);" class="moreLink" data-title="Menu Hours">See Menu Hours</a></p>
+            }
+            @if (((Model.ShippingType == 1) || (Model.ShippingType == 2)) && (Model.ToDay == list.Day) && (list.Active == true))
+            {
+                <p><i class="fa-solid fa-calendar-days" style="color:limegreen"></i> Delivery Hour (@Model.ToDay) @list.TimeStart - @list.TimeEnd <a href="javascript:void(0);" class="moreLink" data-title="Delivery Hours">See Delivery Hours</a></p>
+            }
+        }
+        <hr />
+    </div>
+
+    <div class="dropdown">
+        <p>WHEN</p>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <select id="dateDropdown" style="min-width:260px"></select>
+            <select id="timeDropdown" style="min-width:180px; display:none;"></select>
+        </div>
+    </div>
+
+    <div class="main-foodset">
+        <input type="hidden" id="CurrentFoodSetId" name="CurrentFoodSetId" value="@(firstFoodSetId?.ToString() ?? "")" />
+
+        <div class="swiper foodset">
+            <div class="swiper-wrapper">
+                @{
+                    var idx = 0;
+                    foreach (var fs in Model.FoodSet)
+                    {
+                        var activeClass = idx == 0 ? "select-foodset active" : "select-foodset";
+                        <div class="swiper-slide">
+                            <div class="@activeClass" data-id="@fs.FoodSetId">
+                                <p>@fs.FoodSetName</p>
+                            </div>
+                        </div>
+                        idx++;
+                    }
+                }
+            </div>
+            <div class="swiper-scrollbar"></div>
+        </div>
+    </div>
+
+    <div class="food-set-time">
+        <p>
+            <strong id="fstName">-</strong>
+            (<span id="fstDate">-</span>) :
+            <strong id="fstStart">-</strong> to <strong id="fstEnd">-</strong>
+        </p>
+    </div>
+
+    <div class="content-with-bullets" style="margin-top:10px;">
+        <div class="cat-bullets" id="catBullets" aria-label="Categories" role="navigation">
+            @foreach (var fc in Model.FoodCat)
+            {
+                <p class="bullet" role="button" tabindex="0" data-foodcatid="@fc.FoodCatId">@fc.FoodCatName</p>
+            }
+        </div>
+
+        <div class="food-foodcat" id="listFoodContainer">
+            @foreach (var fc in Model.FoodCat)
+            {
+                <div class="listfood" data-foodcatid="@fc.FoodCatId" data-collapsed="false">
+                    <div class="listtitle">
+                        <p style="margin:0"><strong>@fc.FoodCatName</strong></p>
+                        <button type="button" class="collapse-toggle" aria-expanded="true" title="Toggle category">
+                            <i class="fa-solid fa-chevron-up" aria-hidden="true" style="color:white"></i>
+                        </button>
+                    </div>
+
+                    <div class="listcontent">
+                        @foreach (var food in Model.Foods)
+                        {
+                            @if (fc.FoodCatId == food.FoodCatId)
+                            {
+                                <div class="select-food">
+                                    <div class="grid-menu @(string.IsNullOrEmpty(food.ImageUrl) ? "no-image" : "")"
+                                         data-foodid="@food.FoodId"
+                                         data-foodsetid="@food.FoodSetId"
+                                         data-name="@food.Name"
+                                         data-desc="@food.Description"
+                                         data-price="@food.Price.ToString("0.##")"
+                                         data-image="@(string.IsNullOrEmpty(food.ImageUrl) ? "/images/placeholder.png" : food.ImageUrl)"
+                                         data-choices='@Html.Raw(JsonSerializer.Serialize(food.Choices ?? new List<Webtest.Controllers.ChoiceVm>()))'
+                                         data-icons='@Html.Raw(JsonSerializer.Serialize(food.Icons ?? new List<Webtest.Controllers.IconVm>()))'
+                                         style="@(food.FoodSetId == firstFoodSetId ? "" : "display:none")">
+                                        @if (!string.IsNullOrEmpty(food.ImageUrl))
+                                        {
+                                            <img src="@food.ImageUrl" alt="@food.Name" />
+                                        }
+                                        else
+                                        {
+                                            <img src="/images/placeholder.png" alt="no image" />
+                                        }
+
+                                        <div class="card-body">
+                                            <div class="grid-menu-name" style="display:flex; justify-content:space-between; align-items:center;">
+                                                <h5 class="card-title" style="margin:0; display:flex; align-items:center; gap:6px;">
+                                                    @food.Name
+
+                                                    @* Focus icons: วางหลังชื่อ *@
+                                                    @if (food.Icons != null && food.Icons.Any(i => i.IsFocus))
+                                                    {
+                                                        <span class="icon-row icon-row-focus" style="display:inline-flex; gap:6px; margin-left:6px;">
+                                                            @foreach (var ic in food.Icons.Where(i => i.IsFocus))
+                                                            {
+                                                                <span class="icon-chip" style="display:inline-flex; align-items:center; gap:4px;">
+                                                                    <img src="@ic.IconImage" alt="@ic.IconName" style="width:18px;height:18px;object-fit:cover;border-radius:4px;" />
+                                                                    @if (ic.IsShowText)
+                                                                    {
+                                                                        <span style="font-size:12px; font-weight:600; color:@(string.IsNullOrWhiteSpace(ic.HexColor) ? "inherit" : ic.HexColor)">
+                                                                            @ic.IconName
+                                                                        </span>
+                                                                    }
+                                                                </span>
+                                                            }
+                                                        </span>
+                                                    }
+                                                </h5>
+                                                <p style="margin:0;"><strong>$@food.Price.ToString("0.##")</strong></p>
+                                            </div>
+
+                                            @if (!string.IsNullOrEmpty(food.Description))
+                                            {
+                                                <p class="card-text" style="color:gray; margin-top:6px;">@food.Description</p>
+                                            }
+
+                                            @* Non-Focus icons: ใต้ description *@
+                                            @if (food.Icons != null && food.Icons.Any(i => !i.IsFocus))
+                                            {
+                                                <div class="icon-row icon-row-nonfocus" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                                                    @foreach (var ic in food.Icons.Where(i => !i.IsFocus))
+                                                    {
+                                                        <span class="icon-chip" style="display:inline-flex; align-items:center; gap:6px; background:#fafafa; border:1px solid #eee; padding:4px 6px; border-radius:8px;">
+                                                            <img src="@ic.IconImage" alt="@ic.IconName" style="width:18px;height:18px;object-fit:cover;border-radius:4px;" />
+                                                            @if (ic.IsShowText)
+                                                            {
+                                                                <span style="font-size:12px; font-weight:600; color:@(string.IsNullOrWhiteSpace(ic.HexColor) ? "inherit" : ic.HexColor)">
+                                                                    @ic.IconName
+                                                                </span>
+                                                            }
+                                                        </span>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <hr />
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Calendar fullscreen overlay -->
+<div id="calendarFullscreen" class="calendar-fullscreen" style="display:none;">
+    <div class="calendar-panel" role="dialog" aria-modal="true" aria-label="Select date">
+        <button id="calendarCloseBtn" class="calendar-close" aria-label="Close">&times;</button>
+        <h3 style="margin:0 0 12px 0;">Select date</h3>
+        <input id="calendarDateInput" type="date" style="width:100%; padding:10px; font-size:16px; box-sizing:border-box;" />
+        <div style="display:flex; gap:8px; margin-top:12px;">
+            <button id="calendarClearBtn" class="calendar-action" style="flex:1; padding:10px; border-radius:6px; border:1px solid #ccc; background:#fff;">Clear</button>
+            <button id="calendarOkBtn" class="calendar-action" style="flex:2; padding:10px; border-radius:6px; border:0; background:limegreen; color:#fff;">OK</button>
+        </div>
+        <p style="margin-top:8px; font-size:13px; color:#666;">Selectable range: today → 1 month from today</p>
+    </div>
+</div>
+
+<!-- Map popup -->
+<div id="mapPopup" class="map-popup" style="display:none;" aria-hidden="true">
+    <div class="map-popup-inner">
+        <div class="map-popup-header">
+            <span id="mapPopupTitle" class="map-popup-title"></span>
+            <button id="mapPopupClose" class="map-popup-close" aria-label="Close">✕</button>
+        </div>
+        <div class="map-popup-body">
+            <iframe id="mapPopupIframe" width="100%" height="200" frameborder="0" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<!-- Menu&Delivery hours overlay -->
+<div class="overlay" id="overlay" style="display:none;">
+    <div class="popup">
+        <span class="close-btn" id="closeBtn">&times;</span>
+        <div class="menu-hours">
+            <div><strong id="popupTitle"></strong></div>
+            <div><p style="color:limegreen">Available Now</p></div>
+        </div>
+
+        @foreach (var list in Model.SimpleList)
+        {
+            <hr />
+            @if ((Model.ToDay == list.Day) && (list.Active == true))
+            {
+                <div class="grid-popup">
+                    <div class="popup-day"><p style="color:limegreen">@list.Day</p></div>
+                    <div class="popup-time"><p style="color:limegreen">@list.TimeStart - @list.TimeEnd</p></div>
+                </div>
+            }
+            else
+            {
+                <div class="grid-popup">
+                    <div class="popup-day"><p>@list.Day</p></div>
+                    @if (list.Active == true)
+                    {
+                        <div class="popup-time"><p>@list.TimeStart - @list.TimeEnd</p></div>
+                    }
+                    else
+                    {
+                        <div class="popup-time"><p>Close</p></div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Overlay แสดงอาหาร -->
+<div id="foodOverlay">
+    <div class="close-overlay" id="closeFoodOverlay"><i class="fa-solid fa-xmark"></i></div>
+    <div class="overlay-card">
+        <img id="overlayImage" src="/images/placeholder.png" alt="food image" />
+        <div class="overlay-body">
+            <h2 id="overlayName">Food Name</h2>
+            <!-- Focus icons in overlay -->
+            <div id="overlayIconsFocus" style="display:flex; gap:8px; flex-wrap:wrap; margin:6px 0;"></div>
+
+            <p id="overlayDesc" style="color:gray;"></p>
+            <!-- Non-Focus icons in overlay -->
+            <div id="overlayIconsNonFocus" style="display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 8px 0;"></div>
+
+            <!-- dynamic choices will be rendered here -->
+            <div id="choiceContainer" style="margin:14px 0;"></div>
+
+            <!-- running total with options (per unit) -->
+            <p style="font-weight:700;margin-top:8px;">
+                Total (per item): $<span id="overlayTotal">0</span>
+            </p>
+
+            <div class="qty-control">
+                <button type="button" id="decreaseQty">-</button>
+                <input id="overlayQty" type="text" value="1" style="width:50px; text-align:center;" />
+                <button type="button" id="increaseQty">+</button>
+            </div>
+
+            <p style="font-weight:700;">Base Price: $<span id="overlayPrice">0</span></p>
+
+            <button class="add-to-cart-btn" id="addToCartBtn">Add to cart</button>
+        </div>
+    </div>
+</div>
+
+<!-- Cart Toggle Button -->
+<div id="cartToggle"><i class="fa-solid fa-cart-shopping" style="color:white"></i> <span id="cartCount" style="color:white">0</span></div>
+
+<!-- Cart Sidebar -->
+<div id="cartSidebar" class="hidden" aria-hidden="true">
+    <h4>Your Cart</h4>
+
+    <div class="cart-shipping">
+        <label><input type="radio" name="shippingType" value="pickup"> Pickup</label>
+        <label><input type="radio" name="shippingType" value="delivery"> Delivery</label>
+    </div>
+
+    <div id="cartItems"></div>
+
+    <div class="cart-summary">
+        <div class="row"><span>Subtotal</span><span>$<span id="cartSubtotal">0.00</span></span></div>
+        <div class="row"><span>Tax (7%)</span><span>$<span id="cartTax">0.00</span></span></div>
+        <div class="row"><span>Auto charge (5%)</span><span>$<span id="cartAuto">0.00</span></span></div>
+        <div class="row grand"><span>Total</span><span>$<span id="cartTotal">0.00</span></span></div>
+        <button id="checkoutBtn" class="checkout-btn">Check out</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="js/swiper-bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // expose model data to JS
+            const simpleList = @Html.Raw(JsonSerializer.Serialize(Model.SimpleList));
+            const timeMenuInit = "@Model.TimeMenuInit";
+            const choiceOptions = @Html.Raw(JsonSerializer.Serialize(Model.ChoiceOption));
+
+            // ---------- helper: update display in .food-set-time ----------
+            function updateFoodSetTimeDisplay(foodsetId) {
+                let nameEl = document.getElementById('fstName');
+                let activeFsEl = document.querySelector('.select-foodset.active');
+                let fsName = '-';
+                if (activeFsEl) {
+                    const p = activeFsEl.querySelector('p');
+                    fsName = (p && p.textContent.trim()) ? p.textContent.trim() : activeFsEl.textContent.trim();
+                } else {
+                    const byId = document.querySelector('.select-foodset[data-id="' + foodsetId + '"]');
+                    if (byId) {
+                        const p = byId.querySelector('p');
+                        fsName = (p && p.textContent.trim()) ? p.textContent.trim() : byId.textContent.trim();
+                    }
+                }
+                if (nameEl) nameEl.textContent = fsName;
+
+                const dateDropdown = document.getElementById('dateDropdown');
+                const dateDisplayEl = document.getElementById('fstDate');
+                const startEl = document.getElementById('fstStart');
+                const endEl = document.getElementById('fstEnd');
+
+                let selVal = dateDropdown ? dateDropdown.value : null;
+
+                if (dateDisplayEl) {
+                    let displayDate = "-";
+                    let dt = null;
+
+                    if (selVal === "ASAP") {
+                        dt = new Date();
+                    } else if (selVal) {
+                        dt = new Date(selVal);
+                    }
+
+                    if (dt && !isNaN(dt)) {
+                        const opts = { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' };
+                        displayDate = dt.toLocaleDateString('en-EN', opts);
+                    }
+                    dateDisplayEl.textContent = displayDate;
+                }
+
+                let weekdayName = null;
+                if (selVal === "ASAP" || !selVal) {
+                    const today = new Date();
+                    weekdayName = today.toLocaleDateString('en-US', { weekday: 'long' });
+                } else {
+                    const dt = new Date(selVal);
+                    if (!isNaN(dt)) weekdayName = dt.toLocaleDateString('en-US', { weekday: 'long' });
+                }
+
+                let found = weekdayName ? simpleList.find(x => x.Day === weekdayName) : null;
+
+                if (found && found.TimeStart && found.TimeEnd && found.Active) {
+                    if (startEl) startEl.textContent = found.TimeStart;
+                    if (endEl) endEl.textContent = found.TimeEnd;
+                } else {
+                    if (startEl) startEl.textContent = "-";
+                    if (endEl) endEl.textContent = "Closed";
+                }
+            }
+
+            // ================= popup menu/delivery hour ======================
+            (function () {
+                const links = document.querySelectorAll('.moreLink');
+                const overlay = document.getElementById('overlay');
+                const closeBtn = document.getElementById('closeBtn');
+                const popupTitle = document.getElementById('popupTitle');
+
+                links.forEach(link => {
+                    link.addEventListener('click', () => {
+                        popupTitle.textContent = link.getAttribute('data-title');
+                        overlay.style.display = 'block';
+                    });
+                });
+
+                if (closeBtn) closeBtn.addEventListener('click', () => overlay.style.display = 'none');
+                overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.style.display = 'none'; });
+            })();
+
+            // ================= dropdown date/time (Select2) ==================
+            (function () {
+                function appendOptionWithIcon($select, value, text, iconClass, isSelected = false, disabled = false) {
+                    const opt = new Option(text, value, isSelected, isSelected);
+                    $(opt).attr('data-icon', iconClass);
+                    if (disabled) $(opt).attr('disabled', 'disabled');
+                    $select.append(opt);
+                }
+
+                function createDateDropdown(initMode) {
+                    const $d = $('#dateDropdown');
+                    $d.empty();
+                    const today = new Date();
+
+                    if (initMode === "ASAPONLY") {
+                        appendOptionWithIcon($d, "ASAP", "ASAP", "fa-bolt", true);
+                    } else if (initMode === "TODAYONLY") {
+                        const value = today.toISOString().split("T")[0];
+                        appendOptionWithIcon($d, value, "Today", "fa-calendar-day", true);
+                    } else {
+                        if (initMode !== "NOASAP") {
+                            appendOptionWithIcon($d, "ASAP", "ASAP", "fa-bolt", initMode === "ASAP");
+                        }
+                        for (let i = 0; i < 7; i++) {
+                            const dt = new Date(); dt.setDate(today.getDate() + i);
+                            const value = dt.toISOString().split("T")[0];
+                            const text = (i === 0)
+                                ? "Today, " + dt.toLocaleDateString("en-EN", { day: "2-digit", month: "short" })
+                                : dt.toLocaleDateString("en-EN", { weekday: "long", day: "2-digit", month: "short" });
+                            const icon = (i === 0) ? "fa-calendar-day" : "fa-calendar-alt";
+                            const isDefault = (initMode === "TODAY" && i === 0);
+                            appendOptionWithIcon($d, value, text, icon, isDefault);
+                        }
+                        appendOptionWithIcon($d, "SelectDate", "Select Date", "fa-calendar");
+                    }
+                }
+
+                function parseToDateFrom12h(str) {
+                    if (!str) return null;
+                    const parts = str.trim().split(' ');
+                    if (parts.length < 2) return null;
+                    const time = parts[0];
+                    const modifier = parts[1].toUpperCase();
+                    const [hhStr, mmStr] = time.split(':');
+                    let hh = parseInt(hhStr, 10);
+                    const mm = parseInt(mmStr, 10);
+                    if (hh === 12) hh = 0;
+                    if (modifier === 'PM') hh += 12;
+                    const d = new Date();
+                    d.setHours(hh, mm, 0, 0);
+                    return d;
+                }
+
+                function formatDateTo12h(d) {
+                    let hours = d.getHours();
+                    const minutes = d.getMinutes();
+                    const modifier = hours >= 12 ? 'PM' : 'AM';
+                    hours = hours % 12; if (hours === 0) hours = 12;
+                    return `${hours.toString().padStart(2,'0')}:${minutes.toString().padStart(2,'0')} ${modifier}`;
+                }
+
+                function generateTimeSlots12H(startStr, endStr, stepMin) {
+                    const slots = [];
+                    const startDate = parseToDateFrom12h(startStr);
+                    const endDate = parseToDateFrom12h(endStr);
+                    if (!startDate || !endDate) return slots;
+                    const adjustedEnd = new Date(endDate.getTime() - (5 * 60000));
+                    let cur = new Date(startDate.getTime());
+                    if (cur > adjustedEnd) return slots;
+                    while (cur <= adjustedEnd) {
+                        slots.push(formatDateTo12h(cur));
+                        cur = new Date(cur.getTime() + stepMin * 60000);
+                    }
+                    return slots;
+                }
+
+                function populateTimeDropdown(selectedDate) {
+                    const $t = $('#timeDropdown');
+                    $t.empty();
+                    appendOptionWithIcon($t, "", "Select time", "fa-clock", false, true);
+
+                    if (!selectedDate || selectedDate === "ASAP") return;
+
+                    const dateObj = new Date(selectedDate);
+                    const weekdayName = dateObj.toLocaleDateString("en-US", { weekday: "long" });
+                    const item = simpleList.find(x => x.Day === weekdayName);
+                    if (!item || !item.TimeStart || !item.TimeEnd) return;
+
+                    const slots = generateTimeSlots12H(item.TimeStart, item.TimeEnd, 5);
+                    if (slots.length === 0) {
+                        appendOptionWithIcon($t, "", "No available time", "fa-clock", false, true);
+                    } else {
+                        slots.forEach(s => appendOptionWithIcon($t, s, s, "fa-clock"));
+                    }
+                }
+
+                function initSelect2ForDate() {
+                    const $d = $('#dateDropdown');
+                    if ($d.hasClass('select2-hidden-accessible')) $d.select2('destroy');
+                    $d.select2({
+                        width: '260px', minimumResultsForSearch: Infinity,
+                        templateResult: function (state) { if (!state.id) return state.text; const icon = $(state.element).data('icon'); return icon ? $(`<span><i class="fa ${icon}" style="margin-right:8px;"></i>${state.text}</span>`) : state.text; },
+                        templateSelection: function (state) { if (!state.id) return state.text; const icon = $(state.element).data('icon'); return icon ? $(`<span><i class="fa ${icon}" style="margin-right:8px;"></i>${state.text}</span>`) : state.text; },
+                        escapeMarkup: function (m) { return m; }
+                    });
+                }
+
+                function initSelect2ForTime() {
+                    const $t = $('#timeDropdown');
+                    if ($t.hasClass('select2-hidden-accessible')) $t.select2('destroy');
+                    $t.select2({
+                        width: '180px',
+                        templateResult: function (state) { if (!state.id) return state.text; const icon = $(state.element).data('icon'); return icon ? $(`<span><i class="fa ${icon}" style="margin-right:8px;"></i>${state.text}</span>`) : state.text; },
+                        templateSelection: function (state) { if (!state.id) return state.text; const icon = $(state.element).data('icon'); return icon ? $(`<span><i class="fa ${icon}" style="margin-right:8px;"></i>${state.text}</span>`) : state.text; },
+                        escapeMarkup: function (m) { return m; }
+                    });
+                }
+
+                function handleDateChange() {
+                    const sel = $('#dateDropdown').val();
+                    const $time = $('#timeDropdown');
+
+                    if (sel === "ASAP") {
+                        if ($time.hasClass('select2-hidden-accessible')) $time.select2('destroy');
+                        $time.hide().val('');
+                    } else if (sel) {
+                        populateTimeDropdown(sel);
+                        initSelect2ForTime();
+                        $time.show();
+                    } else {
+                        if ($time.hasClass('select2-hidden-accessible')) $time.select2('destroy');
+                        $time.hide();
+                    }
+                    updateFoodSetTimeDisplay(document.getElementById("CurrentFoodSetId").value);
+                }
+
+                createDateDropdown(timeMenuInit);
+                initSelect2ForDate();
+
+                const curVal = $('#dateDropdown').val();
+                if (curVal && curVal !== "ASAP") {
+                    populateTimeDropdown(curVal); initSelect2ForTime(); $('#timeDropdown').show();
+                } else {
+                    $('#timeDropdown').hide();
+                }
+                $('#dateDropdown').on('change', handleDateChange);
+            })();
+
+            // ================= map popup =================
+            (function () {
+                var popup = document.getElementById('mapPopup');
+                var iframe = document.getElementById('mapPopupIframe');
+                var titleEl = document.getElementById('mapPopupTitle');
+                var closeBtn = document.getElementById('mapPopupClose');
+
+                var currentAnchor = null;
+
+                function openPopupFor(anchor, lat, lng, shopName) {
+                    if (!anchor || !lat || !lng) return;
+                    if (currentAnchor === anchor && popup.style.display === 'block') { closePopup(); return; }
+                    titleEl.textContent = shopName || '';
+                    var src = 'https://www.google.com/maps?q=' + encodeURIComponent(lat) + ',' + encodeURIComponent(lng) + '&z=15&output=embed';
+                    iframe.src = src;
+                    popup.style.display = 'block';
+                    popup.setAttribute('aria-hidden', 'false');
+                    positionPopupUnderAnchor(anchor);
+                    currentAnchor = anchor;
+                    window.addEventListener('scroll', onWindowInteraction, true);
+                    window.addEventListener('resize', onWindowInteraction);
+                    document.addEventListener('click', onDocumentClick);
+                    document.addEventListener('keydown', onKeyDown);
+                }
+
+                function closePopup() {
+                    if (!popup) return;
+                    popup.style.display = 'none';
+                    popup.setAttribute('aria-hidden', 'true');
+                    iframe.src = '';
+                    currentAnchor = null;
+                    window.removeEventListener('scroll', onWindowInteraction, true);
+                    window.removeEventListener('resize', onWindowInteraction);
+                    document.removeEventListener('click', onDocumentClick);
+                    document.removeEventListener('keydown', onKeyDown);
+                }
+
+                function positionPopupUnderAnchor(anchor) {
+                    var anchorRect = anchor.getBoundingClientRect();
+                    var popupRect = popup.getBoundingClientRect();
+                    var scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                    var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    var top = anchorRect.bottom + 8 + scrollTop;
+                    var left = anchorRect.left + (anchorRect.width / 2) - (popupRect.width / 2) + scrollLeft;
+                    var maxLeft = (document.documentElement.clientWidth || window.innerWidth) - popupRect.width - 10;
+                    if (left < 10 + scrollLeft) left = 10 + scrollLeft;
+                    if (left > maxLeft + scrollLeft) left = maxLeft + scrollLeft;
+                    var maxTop = (window.innerHeight + scrollTop) - popupRect.height - 10;
+                    if (top > maxTop) {
+                        top = anchorRect.top - popupRect.height - 8 + scrollTop;
+                    }
+                    popup.style.top = top + 'px';
+                    popup.style.left = left + 'px';
+                }
+
+                function onWindowInteraction(e) { closePopup(); }
+                function onDocumentClick(e) {
+                    if (!popup) return;
+                    var target = e.target;
+                    if (!target) return;
+                    if (popup.contains(target)) return;
+                    if (currentAnchor && (currentAnchor === target || currentAnchor.contains(target))) return;
+                    closePopup();
+                }
+                function onKeyDown(e) { if (e.key === 'Escape' || e.key === 'Esc') closePopup(); }
+
+                function initMapLinks() {
+                    var links = document.querySelectorAll('a.map-link');
+                    links.forEach(function (a) {
+                        a.addEventListener('click', function (ev) {
+                            ev.preventDefault();
+                            var lat = a.getAttribute('data-lat');
+                            var lng = a.getAttribute('data-lng');
+                            var shop = a.getAttribute('data-shop') || '';
+                            if (!lat || !lng) return;
+                            openPopupFor(a, lat, lng, shop);
+                            ev.stopPropagation();
+                        });
+                    });
+                }
+
+                if (document.getElementById('mapPopupClose')) {
+                    document.getElementById('mapPopupClose').addEventListener('click', function (e) {
+                        e.preventDefault();
+                        closePopup();
+                    });
+                }
+
+                initMapLinks();
+            })();
+
+            // ================= collapse per category =================
+            (function(){
+                function categoryHasVisibleItems($cat) {
+                    var any = false;
+                    $cat.find('.grid-menu').each(function(){
+                        if ($(this).css('display') !== 'none') any = true;
+                    });
+                    return any;
+                }
+
+                $('#listFoodContainer').on('click', '.collapse-toggle', function(e){
+                    e.preventDefault();
+                    var $btn = $(this);
+                    var $cat = $btn.closest('.listfood');
+                    var $content = $cat.find('.listcontent').first();
+
+                    var collapsed = $cat.attr('data-collapsed') === 'true';
+                    if (collapsed) {
+                        $content.stop(true,true).slideDown(180, function(){
+                            $cat.attr('data-collapsed', 'false');
+                            $btn.attr('aria-expanded','true');
+                            $btn.find('i').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                        });
+                    } else {
+                        $content.stop(true,true).slideUp(180, function(){
+                            $cat.attr('data-collapsed','true');
+                            $btn.attr('aria-expanded','false');
+                            $btn.find('i').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                        });
+                    }
+                });
+
+                window._updateCategoryCollapseButtons = function() {
+                    $('#listFoodContainer .listfood').each(function(){
+                        var $cat = $(this);
+                        var $btn = $cat.find('.collapse-toggle').first();
+                        var hasVisible = categoryHasVisibleItems($cat);
+
+                        if (!hasVisible) {
+                            $cat.hide();
+                        } else {
+                            $cat.show();
+                            $btn.show();
+
+                            var collapsed = $cat.attr('data-collapsed') === 'true';
+                            if (collapsed) {
+                                $cat.find('.listcontent').hide();
+                                $btn.attr('aria-expanded','false').find('i').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                            } else {
+                                $cat.find('.listcontent').show();
+                                $btn.attr('aria-expanded','true').find('i').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                            }
+                        }
+                    });
+                };
+
+                $(function(){
+                    $('#listFoodContainer .listfood').each(function(){
+                        var $cat = $(this);
+                        var $btn = $cat.find('.collapse-toggle').first();
+                        if ($cat.find('.grid-menu').length === 0) {
+                            $btn.hide();
+                        }
+                    });
+                    window._updateCategoryCollapseButtons();
+                });
+            })();
+
+            // ================= food set & filtering + bullets =================
+            var currentFoodSetId = document.getElementById("CurrentFoodSetId").value || null;
+            var swiper = new Swiper(".foodset", {
+                slidesPerView: 4.2,
+                freeMode: true,
+                scrollbar: { el: ".swiper-scrollbar" },
+            });
+
+            var foodsetEls = document.querySelectorAll(".select-foodset");
+
+            function setActiveFoodset(el) {
+                foodsetEls.forEach(x => x.classList.remove("active"));
+                el.classList.add("active");
+
+                var id = el.getAttribute("data-id");
+                currentFoodSetId = String(id);
+                document.getElementById("CurrentFoodSetId").value = currentFoodSetId;
+
+                onFoodSetChanged(currentFoodSetId);
+                updateFoodSetTimeDisplay(currentFoodSetId);
+
+                var slide = el.closest('.swiper-slide');
+                if (slide) {
+                    var index = Array.prototype.indexOf.call(swiper.slides, slide);
+                    if (index >= 0) swiper.slideTo(index);
+                }
+            }
+
+            function getAllFoodItems() {
+                var container = document.getElementById("listFoodContainer");
+                if (container) return container.querySelectorAll(".grid-menu");
+                return document.querySelectorAll(".food-foodcat .grid-menu");
+            }
+
+            const bulletsContainer = document.getElementById('catBullets');
+            let intersectionObserver = null;
+
+            function buildBulletsFromDOM() {
+                bulletsContainer.innerHTML = '';
+                const cats = document.querySelectorAll('#listFoodContainer .listfood');
+                cats.forEach(function(cat){
+                    const id = cat.getAttribute('data-foodcatid');
+                    const nameEl = cat.querySelector('.listtitle p strong');
+                    const name = nameEl ? nameEl.textContent.trim() : ('Category ' + id);
+                    const el = document.createElement('p');
+                    el.className = 'bullet';
+                    el.setAttribute('data-foodcatid', id);
+                    el.setAttribute('role', 'button');
+                    el.setAttribute('tabindex', '0');
+                    el.textContent = name;
+                    bulletsContainer.appendChild(el);
+                });
+                wireBulletClicks();
+            }
+
+            function highlightBullet(foodcatId) {
+                const bullets = bulletsContainer.querySelectorAll('.bullet');
+                bullets.forEach(b => {
+                    if (String(b.getAttribute('data-foodcatid')) === String(foodcatId)) {
+                        b.classList.add('active');
+                        if (b.scrollIntoView && window.innerWidth <= 880) {
+                            b.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                        }
+                    } else {
+                        b.classList.remove('active');
+                    }
+                });
+            }
+
+            function updateBulletsVisibility() {
+                const bullets = bulletsContainer.querySelectorAll('.bullet');
+                bullets.forEach(b => {
+                    const cid = b.getAttribute('data-foodcatid');
+                    const cat = document.querySelector('#listFoodContainer .listfood[data-foodcatid="' + cid + '"]');
+                    if (!cat) {
+                        b.classList.add('hidden');
+                    } else {
+                        const isCatHidden = (window.getComputedStyle(cat).display === 'none');
+                        if (isCatHidden) b.classList.add('hidden'); else b.classList.remove('hidden');
+                    }
+                });
+                refreshObserver();
+            }
+
+            function handleBulletClick(e) {
+                const target = e.currentTarget;
+                const cid = target.getAttribute('data-foodcatid');
+                const cat = document.querySelector('#listFoodContainer .listfood[data-foodcatid="' + cid + '"]');
+                if (!cat) return;
+                if (window.getComputedStyle(cat).display === 'none') return;
+                const rect = cat.getBoundingClientRect();
+                const offsetTop = window.pageYOffset + rect.top;
+                window.scrollTo({ top: offsetTop - 12, behavior: 'smooth' });
+                highlightBullet(cid);
+            }
+            function handleBulletKeydown(e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                    e.preventDefault(); handleBulletClick.call(e.currentTarget, e);
+                }
+            }
+            function wireBulletClicks() {
+                bulletsContainer.querySelectorAll('.bullet').forEach(function(b){
+                    b.removeEventListener('click', handleBulletClick);
+                    b.removeEventListener('keydown', handleBulletKeydown);
+                    b.addEventListener('click', handleBulletClick);
+                    b.addEventListener('keydown', handleBulletKeydown);
+                });
+            }
+            function initIntersectionObserver() {
+                if (intersectionObserver) intersectionObserver.disconnect();
+                const options = { root: null, rootMargin: '0px', threshold: 0.4 };
+                intersectionObserver = new IntersectionObserver(function(entries){
+                    let visible = entries.filter(e => e.isIntersecting && e.intersectionRatio > 0);
+                    if (visible.length === 0) return;
+                    visible.sort((a,b) => b.intersectionRatio - a.intersectionRatio);
+                    const winner = visible[0];
+                    const catEl = winner.target;
+                    const cid = catEl.getAttribute('data-foodcatid');
+                    highlightBullet(cid);
+                }, options);
+                refreshObserver();
+            }
+            function refreshObserver() {
+                if (!intersectionObserver) return;
+                intersectionObserver.disconnect();
+                const cats = document.querySelectorAll('#listFoodContainer .listfood');
+                cats.forEach(function(cat){
+                    if (window.getComputedStyle(cat).display !== 'none') intersectionObserver.observe(cat);
+                });
+            }
+
+            buildBulletsFromDOM();
+            initIntersectionObserver();
+
+            function onFoodSetChanged(foodsetId) {
+                if (!foodsetId) return;
+
+                var items = getAllFoodItems();
+                items.forEach(function(item){
+                    var itemSetId = String(item.getAttribute("data-foodsetid"));
+                    item.style.display = (itemSetId === String(foodsetId)) ? "" : "none";
+                });
+
+                var categoryEls = document.querySelectorAll('#listFoodContainer .listfood');
+                categoryEls.forEach(function(cat) {
+                    var childMenus = cat.querySelectorAll('.grid-menu');
+                    if (!childMenus || childMenus.length === 0) { cat.style.display = 'none'; return; }
+                    var anyVisible = false;
+                    childMenus.forEach(function(cm){ if (window.getComputedStyle(cm).display !== 'none') anyVisible = true; });
+                    cat.style.display = anyVisible ? "" : "none";
+                });
+
+                if (typeof window._updateCategoryCollapseButtons === 'function') window._updateCategoryCollapseButtons();
+                updateBulletsVisibility();
+
+                const firstVisible = document.querySelector('#listFoodContainer .listfood:not([style*="display: none"])');
+                if (firstVisible) highlightBullet(firstVisible.getAttribute('data-foodcatid'));
+                else bulletsContainer.querySelectorAll('.bullet').forEach(b => b.classList.remove('active'));
+            }
+
+            foodsetEls.forEach(function(el){ el.addEventListener("click", function(){ setActiveFoodset(el); }); });
+            if (!currentFoodSetId && foodsetEls.length > 0) setActiveFoodset(foodsetEls[0]);
+            else { onFoodSetChanged(currentFoodSetId); updateFoodSetTimeDisplay(currentFoodSetId); }
+            window.addEventListener('resize', function(){ refreshObserver(); });
+
+            // ===== Calendar fullscreen integration =====
+            (function(){
+              const $dateDropdown = $('#dateDropdown');
+              const $timeDropdown = $('#timeDropdown');
+              const calendarOverlay = document.getElementById('calendarFullscreen');
+              const calendarInput = document.getElementById('calendarDateInput');
+              const btnClose = document.getElementById('calendarCloseBtn');
+              const btnOk = document.getElementById('calendarOkBtn');
+              const btnClear = document.getElementById('calendarClearBtn');
+
+              const today = new Date();
+              const max = new Date(); max.setMonth(max.getMonth() + 1);
+
+              function toISODate(d){
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth()+1).padStart(2,'0');
+                const dd = String(d.getDate()).padStart(2,'0');
+                return `${yyyy}-${mm}-${dd}`;
+              }
+              calendarInput.min = toISODate(today);
+              calendarInput.max = toISODate(max);
+
+              $dateDropdown.on('select2:select change', function(e){
+                const val = $(this).val();
+                if (val === 'SelectDate') {
+                  calendarInput.value = toISODate(today);
+                  calendarOverlay.style.display = 'flex';
+                  try { calendarInput.focus(); } catch (ex) {}
+                }
+              });
+
+              btnClose?.addEventListener('click', ()=> calendarOverlay.style.display = 'none');
+              calendarOverlay.addEventListener('click', e => { if (e.target === calendarOverlay) calendarOverlay.style.display = 'none'; });
+
+              btnClear?.addEventListener('click', function(){
+                calendarInput.value = '';
+                calendarOverlay.style.display = 'none';
+                if ($dateDropdown.find('option[value="ASAP"]').length) $dateDropdown.val('ASAP').trigger('change');
+                else { const firstVal = $dateDropdown.find('option').first().val(); $dateDropdown.val(firstVal).trigger('change'); }
+              });
+
+              btnOk?.addEventListener('click', function(){
+                if (!calendarInput.value) return;
+                const selectedISO = calendarInput.value;
+                const dt = new Date(selectedISO + 'T00:00:00');
+                const text = dt.toLocaleDateString('en-EN', { weekday:'long', day:'2-digit', month:'short' });
+                $dateDropdown.find(`option[value="${selectedISO}"]`).remove();
+                const newOpt = new Option(text, selectedISO, true, true);
+                $(newOpt).attr('data-icon','fa-calendar-day');
+                $dateDropdown.append(newOpt);
+                if ($dateDropdown.hasClass('select2-hidden-accessible')) $dateDropdown.trigger('change.select2');
+                else $dateDropdown.trigger('change');
+                $dateDropdown.trigger('change');
+                calendarOverlay.style.display = 'none';
+              });
+            })();
+
+            // ================== CART MODULE (with Choices + Icons overlay) ==================
+            (function(){
+                const overlay = document.getElementById('foodOverlay');
+                const closeOverlay = document.getElementById('closeFoodOverlay');
+                const overlayImage = document.getElementById('overlayImage');
+                const overlayName = document.getElementById('overlayName');
+                const overlayDesc = document.getElementById('overlayDesc');
+                const overlayPrice = document.getElementById('overlayPrice');
+                const overlayTotal = document.getElementById('overlayTotal');
+                const overlayQty = document.getElementById('overlayQty');
+                const incBtn = document.getElementById('increaseQty');
+                const decBtn = document.getElementById('decreaseQty');
+                const addToCartBtn = document.getElementById('addToCartBtn');
+                const choiceContainer = document.getElementById('choiceContainer');
+
+                // overlay icon containers
+                const overlayIconsFocus = document.getElementById('overlayIconsFocus');
+                const overlayIconsNonFocus = document.getElementById('overlayIconsNonFocus');
+
+                const cartToggle = document.getElementById('cartToggle');
+                const cartSidebar = document.getElementById('cartSidebar');
+                const cartItemsDiv = document.getElementById('cartItems');
+                const cartCount = document.getElementById('cartCount');
+
+                const elSubtotal = document.getElementById('cartSubtotal');
+                const elTax = document.getElementById('cartTax');
+                const elAuto = document.getElementById('cartAuto');
+                const elTotal = document.getElementById('cartTotal');
+                const checkoutBtn = document.getElementById('checkoutBtn');
+
+                const shippingRadios = document.querySelectorAll('input[name="shippingType"]');
+
+                let currentFood = null;
+
+
+                // ===== ChoiceOption meta index =====
+                const optionMeta = {};
+                (choiceOptions || []).forEach(o => {
+                    const id = o.choiceOptionId || o.ChoiceOptionId;
+                    if (!id) return;
+                    optionMeta[id] = {
+                        id,
+                        name: o.choiceOptionName || o.ChoiceOptionName || 'Options',
+                        require: !!(o.choiceRequire ?? o.ChoiceRequire),
+                        multi: !!(o.choiceMulti ?? o.ChoiceMulti),
+                        max: parseInt(o.maxChoice ?? o.MaxChoice ?? 0, 10) || 0
+                    };
+                });
+
+                // ===== Cart data + storage =====
+                let cartData = { items: {}, shipping: 'pickup' };
+                const CART_KEY = 'cartData_v1_with_choices';
+                function saveCart(){ try { localStorage.setItem(CART_KEY, JSON.stringify(cartData)); } catch(e){} }
+                function loadCart(){
+                    try {
+                        const raw = localStorage.getItem(CART_KEY);
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            if (parsed && typeof parsed === 'object') cartData = parsed;
+                        }
+                    } catch(e){}
+                }
+
+                // ===== helpers =====
+                function groupChoicesByOption(choices) {
+                    const map = {};
+                    (choices || []).forEach(c => {
+                        const groupId = c.choiceOptionId || c.ChoiceOptionId || '';
+                        if (!groupId) return;
+                        if (!map[groupId]) map[groupId] = [];
+                        map[groupId].push({
+                            id: c.choiceId || c.ChoiceId,
+                            name: c.name || c.Name,
+                            price: parseFloat(c.price ?? c.Price ?? 0) || 0,
+                            optionId: groupId
+                        });
+                    });
+                    return map;
+                }
+
+                function calcSelectedChoicesSum() {
+                    let sum = 0;
+                    choiceContainer.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(inp => {
+                        if (inp.checked) {
+                            const p = parseFloat(inp.getAttribute('data-price') || '0') || 0;
+                            sum += p;
+                        }
+                    });
+                    return sum;
+                }
+
+                function updateOverlayTotals() {
+                    const base = parseFloat(overlayPrice.innerText || '0') || 0;
+                    const add = calcSelectedChoicesSum();
+                    overlayTotal.innerText = (base + add).toFixed(2);
+                }
+
+                function renderChoicesUI(choicesJson) {
+                    choiceContainer.innerHTML = '';
+                    const choices = Array.isArray(choicesJson) ? choicesJson : [];
+                    if (!choices.length) { updateOverlayTotals(); return; }
+
+                    const grouped = groupChoicesByOption(choices);
+                    Object.keys(grouped).forEach(optId => {
+                        const items = grouped[optId] || [];
+                        const meta = optionMeta[optId] || { name: 'Options', require: false, multi: false, max: 0 };
+
+                        const wrap = document.createElement('div');
+                        wrap.className = 'choice-group';
+                        wrap.style.border = '1px solid #eee';
+                        wrap.style.borderRadius = '8px';
+                        wrap.style.padding = '10px';
+                        wrap.style.marginBottom = '10px';
+
+                        const title = document.createElement('div');
+                        title.style.marginBottom = '8px';
+                        title.innerHTML = `<strong>${meta.name}</strong>` +
+                            (meta.require ? ` <span style="color:#e67e22">(required)</span>` : '') +
+                            (meta.multi ? ` <span style="color:#888">(multi${meta.max>0?`, max ${meta.max}`:''})</span>` : ` <span style="color:#888">(single)</span>`);
+                        wrap.appendChild(title);
+
+                        const list = document.createElement('div');
+                        list.className = 'choice-items';
+                        list.style.display = 'grid';
+                        list.style.gap = '6px';
+
+                        items.forEach((it, idx) => {
+                            const id = `opt_${optId}_${idx}`;
+                            const inputType = meta.multi ? 'checkbox' : 'radio';
+
+                            const row = document.createElement('label');
+                            row.setAttribute('for', id);
+                            row.style.display = 'flex';
+                            row.style.alignItems = 'center';
+                            row.style.justifyContent = 'space-between';
+                            row.style.gap = '8px';
+                            row.style.padding = '6px 8px';
+                            row.style.borderRadius = '6px';
+                            row.style.background = '#fafafa';
+
+                            const left = document.createElement('div');
+                            left.style.display = 'flex';
+                            left.style.alignItems = 'center';
+                            left.style.gap = '8px';
+
+                            const inp = document.createElement('input');
+                            inp.type = inputType;
+                            inp.name = `opt_${optId}`;
+                            inp.id = id;
+                            inp.value = it.id;
+                            inp.setAttribute('data-price', String(it.price || 0));
+                            inp.setAttribute('data-optionid', optId);
+                            inp.addEventListener('change', () => {
+                                if (meta.multi && meta.max > 0) {
+                                    const checked = choiceContainer.querySelectorAll(`input[name="opt_${optId}"]:checked`);
+                                    if (checked.length > meta.max) {
+                                        inp.checked = false;
+                                        alert(`เลือกได้สูงสุด ${meta.max} รายการในกลุ่ม "${meta.name}"`);
+                                    }
+                                }
+                                updateOverlayTotals();
+                            });
+
+                            const name = document.createElement('span');
+                            name.textContent = it.name || 'Option';
+
+                            left.appendChild(inp);
+                            left.appendChild(name);
+
+                            const price = document.createElement('span');
+                            price.textContent = (it.price && it.price > 0) ? `+$${it.price.toFixed(2)}` : '$0.00';
+                            price.style.minWidth = '70px';
+                            price.style.textAlign = 'right';
+
+                            row.appendChild(left);
+                            row.appendChild(price);
+
+                            list.appendChild(row);
+                        });
+
+                        wrap.appendChild(list);
+                        choiceContainer.appendChild(wrap);
+                    });
+
+                    updateOverlayTotals();
+                }
+
+                function makeItemKey(foodsetId, name, selectedChoiceIds) {
+                    const suffix = (selectedChoiceIds && selectedChoiceIds.length)
+                        ? ('|' + selectedChoiceIds.slice().sort().join(','))
+                        : '';
+                    return String(foodsetId || '') + '|' + String(name || '') + suffix;
+                }
+
+                // ===== Icons (overlay) =====
+                function makeIconNode(icon) {
+                    const wrap = document.createElement('span');
+                    wrap.className = 'icon-chip';
+                    wrap.style.display = 'inline-flex';
+                    wrap.style.alignItems = 'center';
+                    wrap.style.gap = '6px';
+                    wrap.style.background = '#fafafa';
+                    wrap.style.border = '1px solid #eee';
+                    wrap.style.padding = '4px 6px';
+                    wrap.style.borderRadius = '8px';
+
+                    const img = document.createElement('img');
+                    img.src = icon.iconImage || icon.IconImage || '';
+                    img.alt = icon.iconName || icon.IconName || 'icon';
+                    img.style.width = '18px';
+                    img.style.height = '18px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '4px';
+                    wrap.appendChild(img);
+
+                    const isShowText = !!(icon.isShowText ?? icon.IsShowText);
+                    if (isShowText) {
+                        const txt = document.createElement('span');
+                        txt.textContent = icon.iconName || icon.IconName || '';
+                        txt.style.fontSize = '12px';
+                        txt.style.fontWeight = '600';
+                        const hex = icon.hexColor || icon.HexColor;
+                        if (hex && typeof hex === 'string' && hex.trim()) {
+                            txt.style.color = hex.trim();
+                        }
+                        wrap.appendChild(txt);
+                    }
+                    return wrap;
+                }
+
+                function renderOverlayIcons(icons) {
+                    if (overlayIconsFocus) overlayIconsFocus.innerHTML = '';
+                    if (overlayIconsNonFocus) overlayIconsNonFocus.innerHTML = '';
+                    if (!Array.isArray(icons) || icons.length === 0) return;
+
+                    icons.forEach(ic => {
+                        const node = makeIconNode(ic);
+                        const isFocus = !!(ic.isFocus ?? ic.IsFocus);
+                        if (isFocus) {
+                            overlayIconsFocus?.appendChild(node);
+                        } else {
+                            overlayIconsNonFocus?.appendChild(node);
+                        }
+                    });
+                }
+
+                // เปิด overlay เมื่อคลิกเมนู
+                document.querySelectorAll('.grid-menu').forEach(el=>{
+                    el.style.cursor='pointer';
+                    el.addEventListener('click', function(e){
+                        const name = el.getAttribute('data-name') || el.querySelector('.card-title')?.innerText || '';
+                        const desc = el.getAttribute('data-desc') || el.querySelector('.card-text')?.innerText || '';
+                        const price = el.getAttribute('data-price') || el.querySelector('strong')?.innerText.replace('$','') || '0';
+                        const image = el.getAttribute('data-image') || (el.querySelector('img')?.src) || '/images/placeholder.png';
+                        const foodsetId = el.getAttribute('data-foodsetid') || '';
+                        const foodId = el.getAttribute('data-foodid') || '';
+                        const choicesJson = (() => {
+                            try { return JSON.parse(el.getAttribute('data-choices') || '[]'); } catch { return []; }
+                        })();
+                        const icons = (() => {
+                            try { return JSON.parse(el.getAttribute('data-icons') || '[]'); } catch { return []; }
+                        })();
+
+                        currentFood = { foodsetId, name, desc, basePrice: parseFloat(price)||0, image, icons };
+                        currentFood = { foodId, foodsetId, name, desc, basePrice: parseFloat(price)||0, image, icons };
+
+
+                        overlayImage.src = image;
+                        overlayName.innerText = name;
+                        overlayDesc.innerText = desc;
+                        overlayPrice.innerText = (parseFloat(price)||0).toFixed(2);
+                        overlayQty.value = 1;
+
+                        renderOverlayIcons(icons);
+                        renderChoicesUI(choicesJson);
+                        overlay.style.display = 'flex';
+                    });
+                });
+
+                closeOverlay.addEventListener('click', ()=> overlay.style.display='none');
+                overlay.addEventListener('click', function(e){ if(e.target===overlay) overlay.style.display='none'; });
+
+                incBtn.addEventListener('click', ()=> { overlayQty.value = Math.max(1, parseInt(overlayQty.value||'0')+1); });
+                decBtn.addEventListener('click', ()=> { overlayQty.value = Math.max(1, parseInt(overlayQty.value||'0')-1); });
+
+                addToCartBtn.addEventListener('click', ()=>{
+                    if(!currentFood) return;
+
+                    let valid = true;
+                    const missingGroups = [];
+                    const groupNames = new Set();
+                    choiceContainer.querySelectorAll('input[name^="opt_"]').forEach(inp=>{ groupNames.add(inp.name); });
+
+                    groupNames.forEach(groupName => {
+                        const optId = groupName.replace(/^opt_/, '');
+                        const meta = optionMeta[optId];
+                        if (!meta) return;
+                        const checked = choiceContainer.querySelectorAll(`input[name="${groupName}"]:checked`);
+                        if (meta.require && checked.length === 0) {
+                            valid = false;
+                            missingGroups.push(meta.name || 'Options');
+                        }
+                        if (meta.multi && meta.max > 0 && checked.length > meta.max) valid = false;
+                    });
+
+                    if (!valid) {
+                        alert('กรุณาเลือกตัวเลือกที่จำเป็น: ' + missingGroups.join(', '));
+                        return;
+                    }
+
+                    const selectedChoices = [];
+                    choiceContainer.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(inp=>{
+                        if (inp.checked) {
+                            const id = inp.value;
+                            const price = parseFloat(inp.getAttribute('data-price') || '0') || 0;
+                            const optId = inp.getAttribute('data-optionid') || '';
+                            let choiceName = '';
+                            const nameLabel = inp.parentElement?.querySelector('span');
+                            if (nameLabel) choiceName = nameLabel.textContent || '';
+                            const optName = optionMeta[optId]?.name || 'Options';
+                            selectedChoices.push({ id, name: choiceName, price, optionId: optId, optionName: optName });
+                        }
+                    });
+
+                    const add = selectedChoices.reduce((s,c)=> s + (c.price||0), 0);
+                    const unitPrice = (currentFood.basePrice || 0) + add;
+
+                    let qty = parseInt(overlayQty.value||'1'); if(isNaN(qty)||qty<1) qty=1;
+
+                    const key = makeItemKey(currentFood.foodsetId, currentFood.name, selectedChoices.map(c=>c.id));
+
+                    if(cartData.items[key]){
+                      cartData.items[key].qty += qty;
+                    } else {
+                      cartData.items[key] = {
+                        foodId: currentFood.foodId,           // <--- เก็บไว้
+                        name: currentFood.name,
+                        image: currentFood.image,
+                        basePrice: currentFood.basePrice,
+                        unitPrice: unitPrice,
+                        qty: qty,
+                        selectedChoices: selectedChoices      // [{id,name,price,optionId,optionName}]
+                      };
+                    }
+
+
+                    overlay.style.display='none';
+                    renderCart();
+                    saveCart();
+                    cartSidebar.classList.remove('hidden');
+                });
+
+                cartToggle.addEventListener('click', ()=>{ cartSidebar.classList.toggle('hidden'); });
+
+                shippingRadios.forEach(r=>{
+                    r.addEventListener('change', function(){
+                        if (this.checked) {
+                            cartData.shipping = this.value === 'delivery' ? 'delivery' : 'pickup';
+                            saveCart();
+                        }
+                    });
+                });
+
+                checkoutBtn.addEventListener('click', async function(){
+                  // แปลง cart -> payload ที่ CheckoutController.Start ต้องการ
+                  const items = Object.values(cartData.items || {}).map(it => {
+                    return {
+                      foodId: it.foodId || null,
+                      name: it.name,
+                      qty: it.qty,
+                      selectedChoiceIds: (it.selectedChoices || []).map(c => c.id) // ส่งเฉพาะ id ไปให้ server คิดราคา
+                    };
+                  });
+
+                  const payload = {
+                    shippingType: cartData.shipping || 'pickup',
+                    items
+                  };
+
+                  const res = await fetch('/Checkout/Start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                  });
+
+                  // เปิดหน้า Checkout ที่ server ส่งกลับ (HTML)
+                  const html = await res.text();
+                  document.open(); document.write(html); document.close();
+                });
+
+
+                function renderCart(){
+                    cartItemsDiv.innerHTML = '';
+                    let count=0, subtotal=0;
+
+                    Object.keys(cartData.items).forEach(k=>{
+                        const it = cartData.items[k];
+                        count += it.qty;
+                        subtotal += (it.unitPrice * it.qty);
+
+                        let choicesHtml = '';
+                        if (Array.isArray(it.selectedChoices) && it.selectedChoices.length) {
+                            const lines = it.selectedChoices.map(c => {
+                                const add = (c.price && c.price > 0) ? ` (+$${(c.price).toFixed(2)})` : '';
+                                return `<li>${c.name}${add}</li>`;
+                            }).join('');
+                            choicesHtml = `<ul class="cart-choices" style="margin:4px 0 0 0; padding-left:16px; color:#555;">${lines}</ul>`;
+                        }
+
+                        const row = document.createElement('div');
+                        row.className = 'cart-item';
+                        row.innerHTML = `
+                            <div class="name">
+                                ${it.name}
+                                ${choicesHtml}
+                            </div>
+                            <div class="qty">
+                                <button class="cart-dec" data-key="${k}">-</button>
+                                <span style="margin:0 6px;">${it.qty}</span>
+                                <button class="cart-inc" data-key="${k}">+</button>
+                            </div>
+                            <div class="sub">$${(it.unitPrice * it.qty).toFixed(2)}</div>
+                            <div class="del" title="Remove"><i class="fa-solid fa-trash" data-key="${k}"></i></div>
+                        `;
+                        cartItemsDiv.appendChild(row);
+                    });
+
+                    const tax = subtotal * 0.07;
+                    const auto = subtotal * 0.05;
+                    const total = subtotal + tax + auto;
+
+                    cartCount.innerText = count;
+                    elSubtotal.innerText = subtotal.toFixed(2);
+                    elTax.innerText = tax.toFixed(2);
+                    elAuto.innerText = auto.toFixed(2);
+                    elTotal.innerText = total.toFixed(2);
+
+                    cartItemsDiv.querySelectorAll('.cart-inc').forEach(btn=>{
+                        btn.addEventListener('click', function(){
+                            const k=this.getAttribute('data-key');
+                            if (cartData.items[k]) cartData.items[k].qty += 1;
+                            renderCart(); saveCart();
+                        });
+                    });
+                    cartItemsDiv.querySelectorAll('.cart-dec').forEach(btn=>{
+                        btn.addEventListener('click', function(){
+                            const k=this.getAttribute('data-key');
+                            if (cartData.items[k]) {
+                                cartData.items[k].qty = Math.max(1, cartData.items[k].qty - 1);
+                            }
+                            renderCart(); saveCart();
+                        });
+                    });
+                    cartItemsDiv.querySelectorAll('.del i.fa-trash').forEach(icon=>{
+                        icon.addEventListener('click', function(){
+                            const k = this.getAttribute('data-key');
+                            if (cartData.items[k]) { delete cartData.items[k]; }
+                            renderCart(); saveCart();
+                        });
+                    });
+
+                    shippingRadios.forEach(r=>{ r.checked = (r.value === cartData.shipping); });
+                }
+
+                loadCart();
+                renderCart();
+
+            })();
+
+        }); // end DOMContentLoaded
+    </script>
+}

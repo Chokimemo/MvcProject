@@ -1,0 +1,22 @@
+﻿@model Webtest.Controllers.CheckoutResultVm
+@{
+    ViewData["Title"] = "Order Success";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+<div style="max-width:720px;margin:100px auto;padding:0 12px;">
+    <h2 style="color:#10b981;"><i class="fa fa-circle-check"></i> Payment / Order Confirmed</h2>
+    <p>Order: <strong>@Model.OrderNumber</strong></p>
+    <p>Customer: <strong>@(Model.CustomerName ?? "-")</strong> — @Model.CustomerPhone</p>
+    <p>Total: <strong>@Model.Total.ToString("N2") @Model.Currency.ToUpper()</strong></p>
+    <hr />
+    <h4>Items</h4>
+    <ul>
+        @foreach (var it in Model.Items)
+        {
+            <li>
+                <strong>@it.Name</strong> x @it.Qty — @((it.UnitPrice * it.Qty).ToString("N2")) @Model.Currency.ToUpper()
+            </li>
+        }
+    </ul>
+    <p style="margin-top:16px;"><a href="/" class="btn" style="background:#10b981;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;">Back to Home</a></p>
+</div>

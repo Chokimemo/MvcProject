@@ -1,0 +1,684 @@
+﻿/************************************* TITLE DESCRIPTION **********************************/
+
+.title h1 {
+    margin: 0px;
+    padding: 70px 0 15px 0;
+    font-size: 50px;
+}
+
+.description p {
+    margin: 0px;
+    padding-bottom: 8px;
+    font-size: 13px;
+}
+
+.map-popup {
+    position: absolute;
+    z-index: 2000;
+    min-width: 280px;
+    max-width: 420px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    border-radius: 8px;
+    background: #ffffff;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+/* ข้างในมี padding เล็กน้อย */
+.map-popup-inner {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: #f7f7f7;
+    border-bottom: 1px solid #eee;
+}
+
+.map-popup-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+}
+
+.map-popup-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.map-popup-body {
+    width: 100%;
+    height: 200px; /* iframe height */
+}
+
+/* ลูกศรเล็ก ๆ ชี้มาที่ <a> (optional) */
+.map-popup::after {
+    content: "";
+    position: absolute;
+    left: 20px; /* จะถูกปรับโดย JS ถ้าต้องการ precise */
+    top: -8px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #f7f7f7;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.04));
+}
+
+.overlay {
+    display: none; /* ซ่อนเริ่มต้น */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+/* กล่อง popup */
+.popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    padding: 20px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #000;
+    max-width: 400px;
+    width: 90%;
+    z-index: 1001;
+}
+
+/* ปุ่มปิด */
+.close-btn {
+    float: right;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* รายละเอียดวันเปิด-ปิดร้าน */
+.shop-hours {
+    margin-top: 20px;
+}
+
+    .shop-hours div {
+        margin-bottom: 5px;
+    }
+
+.menu-hours {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    margin-top: 40px;
+}
+
+    .menu-hours p {
+        margin: 0;
+    }
+
+.grid-popup {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+    .grid-popup p {
+        margin: 0;
+    }
+
+/************************************* DROP DOWN **********************************/
+
+.dropdown{
+    display:grid;
+    grid-template-columns: max-content max-content;
+    grid-gap: 2rem;
+    padding: 15px 0;
+}
+
+.dropdown p{
+    font-size:20px;
+    margin:0;
+}
+
+.dropdown select{
+    width: 200px;
+    border: 1px solid limegreen;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+#select2-dateDropdown-results {
+    max-height: none !important;
+}
+
+#select2-timeDropdown-results {
+    max-height: 25rem;
+}
+
+/************************************* FOOD SET **********************************/
+
+.foodset .swiper-wrapper{
+    padding-bottom: 15px;
+}
+
+.select-foodset {
+    background-color: #8BB06F;
+    border-radius: 5px;
+    margin: 5px;
+    cursor: pointer;
+    user-select: none;
+    padding: 8px 12px;
+}
+
+.select-foodset.active {
+    background: limegreen;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.select-foodset.active p{
+    font-weight:bold;
+}
+
+.select-foodset p{
+    color:white;
+    font-size:15px;
+    text-align:center;
+    margin:0;
+}
+
+.food-set-time{
+    padding-top:10px
+}
+
+.food-set-time p{
+    font-size: 13px;
+    text-align: right;
+    margin:0;
+}
+
+/************************************** CALENDAR POPUP ****************************/
+
+/* calendar fullscreen overlay */
+.calendar-fullscreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.calendar-panel {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    position: relative;
+}
+
+.calendar-close {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.calendar-action {
+    cursor: pointer;
+}
+
+@media (max-width:420px) {
+    .calendar-panel {
+        max-width: 98%;
+        padding: 14px;
+    }
+}
+
+/************************************* LIST FOOD **********************************/
+
+/* Make each category's header sticky when scrolled into view */
+.listfood {
+    margin-bottom: 18px;
+    border: 2px solid limegreen;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* sticky header for category title */
+.listtitle {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 55px; /* same as bullets top; adjust if you have a top header */
+    z-index: 25;
+    background-color: limegreen;
+    background: #fff; /* keep contrast when sticky */
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background-color: limegreen;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    grid-gap: 2rem;
+}
+
+.collapse-toggle {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 6px;
+    line-height: 1;
+}
+
+.collapse-toggle:focus {
+    outline: 2px solid rgba(0,0,0,0.12);
+    border-radius: 4px;
+}
+
+.listcontent {
+    margin-top: 8px;
+}
+
+.listfood.collapsed .listcontent {
+    display: none;
+}
+
+.card-body {
+    flex: 1;
+}
+
+.listtitle p{
+    color:white;
+    font-size: 25px;
+    margin:0;
+}
+
+.listtitle button{
+    background-color: limegreen;
+    border:none;
+}
+
+.listdescription .card{
+    border:none;
+}
+
+/* ตัวอย่างโครงสร้าง .grid-menu เป็น flex layout */
+.listcontent .grid-menu {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 15px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  background: #fff;
+  /* กำหนด min-height ถ้าต้องการให้กรอบเท่ากัน */
+  min-height: 80px;
+  overflow: hidden; /* ป้องกัน element ลูกล้นกรอบ */
+}
+
+/* ให้รูปมีพื้นที่คงที่เสมอ (reserve space even if no img) */
+.listcontent .grid-menu img {
+  width: 84px;       /* ปรับตามที่อยากได้ */
+  height: 84px;
+  object-fit: cover;
+  flex: 0 0 84px;    /* ไม่ให้ขยายหรือยุบ */
+  border-radius: 5px;
+  display: block;
+}
+
+.listcontent .grid-menu .grid-menu-name img {
+    flex: 0;
+}
+
+    .listcontent .grid-menu .icon-row img {
+        flex: 0;
+    }
+
+/* ถ้าไม่มีรูป เราจะใช้พื้นที่ว่างแทน (option) */
+.listcontent .grid-menu.no-image img {
+  visibility: hidden; /* หรือใช้ opacity:0 เพื่อยังคงจองช่อง */
+}
+
+/* ตัวเนื้อหา ให้ยืดและหดได้ ป้องกัน overflow ของ flex item */
+.listcontent .grid-menu .card-body {
+    flex: 1 1 auto;
+    min-width: 0; /* สำคัญมาก — ป้องกัน flex child ล้น container */
+}
+
+/* ให้หัวเรื่องตัดคำเมื่อยาวเกิน */
+.listcontent .grid-menu .card-title,
+.listcontent .grid-menu .card-text {
+  overflow-wrap: break-word;    /* modern */
+  word-break: break-word;
+  white-space: normal;
+}
+
+/* สำหรับกรณีต้องการ single-line ellipsis (ชื่อสินค้า) */
+.listcontent .grid-menu .card-title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listcontent .card-body p{
+    font-size:12px;
+}
+
+.select-food{
+    margin: 0 15px;
+}
+
+.select-food :hover {
+    background-color: #F2F2F2;
+}
+
+hr{
+    margin: 0;
+}
+
+.grid-menu-name{
+    display:grid;
+    grid-template-columns: 1fr max-content;
+}
+
+.grid-menu-name p{
+    margin:0;
+}
+ /************************************ BULLET *********************************/
+
+/* --- layout for bullets + list --- */
+.content-with-bullets {
+    display: flex;
+    gap: 16px;
+    position: relative;
+    align-items: flex-start;
+}
+
+/* bullets column */
+.cat-bullets {
+    width: 180px;
+    min-width: 140px;
+    max-width: 220px;
+    position: sticky;
+    top: 60px; /* ปรับถ้ามี header สูงๆ */
+    align-self: flex-start;
+    z-index: 30;
+    display:grid;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.cat-bullets .bullet {
+    display: block;
+    padding: 5px 5px 5px 10px;
+    margin:0;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    background: transparent;
+    color: gray;
+    font-weight: 600;
+    transition: background 180ms, color 180ms, transform 120ms;
+    box-shadow: none;
+    outline: none;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.cat-bullets .bullet:hover,
+.cat-bullets .bullet:focus {
+    transform: translateX(4px);
+}
+
+.cat-bullets .bullet.active {
+    background: limegreen;
+    color: white;
+    font-weight: bold;
+}
+
+/* hidden bullets (when category hidden) */
+.cat-bullets .bullet.hidden {
+    display: none;
+}
+
+/* list container gets margin-left so bullets don't overlap on small screens */
+#listFoodContainer {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* on small screens move bullets above content */
+@media (max-width: 880px) {
+    .content-with-bullets {
+        flex-direction: column;
+    }
+
+    .cat-bullets {
+        position: relative;
+        top: 0;
+        display: flex;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 8px 0;
+        width: 100%;
+    }
+
+    .cat-bullets .bullet {
+        white-space: nowrap;
+        border-radius: 999px;
+    }
+}
+
+/**************************** OVERLAY FOOD ********************************/
+
+/* Overlay full screen */
+#foodOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+#foodOverlay .overlay-card {
+    background: #fff;
+    width: min(900px, 95%);
+    max-height: 90%;
+    overflow: auto;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+#foodOverlay .overlay-card img {
+    width: 320px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+#foodOverlay .overlay-body {
+    flex: 1;
+}
+
+#foodOverlay .qty-control {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+#foodOverlay .qty-control button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #f8f8f8;
+}
+
+#foodOverlay .add-to-cart-btn {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #28a745;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+#foodOverlay .close-overlay {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/************************************ CART ***********************************/
+
+/* เพิ่มสไตล์เล็กน้อยสำหรับตะกร้า */
+#cartToggle {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    background: limegreen;
+    border-radius: 999px;
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+#cartSidebar {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 360px;
+    height: 100vh;
+    background: #fff;
+    z-index: 999;
+    box-shadow: -4px 0 18px rgba(0,0,0,.15);
+    padding: 16px;
+    overflow-y: auto;
+    transition: transform .25s ease;
+}
+
+#cartSidebar.hidden {
+    transform: translateX(100%);
+}
+
+#cartSidebar h4 {
+    margin: 0 0 12px 0;
+}
+
+.cart-shipping {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 8px;
+}
+
+.cart-shipping label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    cursor: pointer;
+}
+
+#cartItems .cart-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e8e8e8;
+}
+
+#cartItems .name {
+    font-weight: 600;
+}
+
+#cartItems .qty button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #ddd;
+    background: #fff;
+    cursor: pointer;
+}
+
+#cartItems .sub {
+    min-width: 72px;
+    text-align: right;
+    font-weight: 600;
+}
+
+#cartItems .del {
+    color: #d33;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.cart-summary {
+    border-top: 1px solid #eee;
+    margin-top: 8px;
+    padding-top: 8px;
+    display: grid;
+    gap: 6px;
+}
+
+.cart-summary .row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.cart-summary .grand {
+    font-weight: 800;
+    font-size: 1.05rem;
+    border-top: 1px dashed #ddd;
+    padding-top: 8px;
+    margin-top: 4px;
+}
+
+.checkout-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #32cd32;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+

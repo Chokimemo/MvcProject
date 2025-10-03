@@ -1,0 +1,164 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\views\\checkout\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\views\\checkout\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\views\\test\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\views\\test\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\controllers\\checkoutcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\controllers\\checkoutcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\controllers\\testcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\controllers\\testcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\views\\checkout\\success.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\views\\checkout\\success.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\wwwroot\\css\\test\\indextest.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\wwwroot\\css\\test\\indextest.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\models\\dbmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\models\\dbmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|c:\\users\\frame\\onedrive\\desktop\\webtest\\webtest\\webtest\\wwwroot\\data\\db.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{CA01CACD-10BF-430F-9738-F443522E0234}|Webtest\\Webtest.csproj|solutionrelative:webtest\\wwwroot\\data\\db.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 180,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "indextest.css",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\wwwroot\\css\\Test\\indextest.css",
+              "RelativeDocumentMoniker": "Webtest\\wwwroot\\css\\Test\\indextest.css",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\wwwroot\\css\\Test\\indextest.css",
+              "RelativeToolTip": "Webtest\\wwwroot\\css\\Test\\indextest.css",
+              "ViewState": "AgIAAGEBAAAAAAAAAAAAAGcBAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-09-29T17:23:39.726Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "CheckoutController.cs",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Controllers\\CheckoutController.cs",
+              "RelativeDocumentMoniker": "Webtest\\Controllers\\CheckoutController.cs",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Controllers\\CheckoutController.cs",
+              "RelativeToolTip": "Webtest\\Controllers\\CheckoutController.cs",
+              "ViewState": "AgIAADMAAAAAAAAAAAAvwNcAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-03T21:04:26.485Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TestController.cs",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Controllers\\TestController.cs",
+              "RelativeDocumentMoniker": "Webtest\\Controllers\\TestController.cs",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Controllers\\TestController.cs",
+              "RelativeToolTip": "Webtest\\Controllers\\TestController.cs",
+              "ViewState": "AgIAAI8AAAAAAAAAAAAAAI8AAAA6AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-29T15:29:36.531Z",
+              "EditorCaption": ""
+            }
+          ]
+        },
+        {
+          "DockedWidth": 241,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Views\\Test\\Index.cshtml",
+              "RelativeDocumentMoniker": "Webtest\\Views\\Test\\Index.cshtml",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Views\\Test\\Index.cshtml",
+              "RelativeToolTip": "Webtest\\Views\\Test\\Index.cshtml",
+              "ViewState": "AgIAAJwEAAAAAAAAAAAnwK0EAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-09-29T15:55:24.927Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Success.cshtml",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Views\\Checkout\\Success.cshtml",
+              "RelativeDocumentMoniker": "Webtest\\Views\\Checkout\\Success.cshtml",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Views\\Checkout\\Success.cshtml",
+              "RelativeToolTip": "Webtest\\Views\\Checkout\\Success.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-03T21:31:49.963Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "db.txt",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\wwwroot\\data\\db.txt",
+              "RelativeDocumentMoniker": "Webtest\\wwwroot\\data\\db.txt",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\wwwroot\\data\\db.txt",
+              "RelativeToolTip": "Webtest\\wwwroot\\data\\db.txt",
+              "ViewState": "AgIAAHWIAAAAAAAAAAAAAIKIAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2025-09-30T19:16:15.133Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "DbModels.cs",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Models\\DbModels.cs",
+              "RelativeDocumentMoniker": "Webtest\\Models\\DbModels.cs",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Models\\DbModels.cs",
+              "RelativeToolTip": "Webtest\\Models\\DbModels.cs",
+              "ViewState": "AgIAAB4AAAAAAAAAAAAAwCoAAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-30T17:10:10.404Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Views\\Checkout\\Index.cshtml",
+              "RelativeDocumentMoniker": "Webtest\\Views\\Checkout\\Index.cshtml",
+              "ToolTip": "C:\\Users\\frame\\OneDrive\\Desktop\\Webtest\\Webtest\\Webtest\\Views\\Checkout\\Index.cshtml",
+              "RelativeToolTip": "Webtest\\Views\\Checkout\\Index.cshtml",
+              "ViewState": "AgIAANkAAAAAAAAAAAAswPEAAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-03T21:05:31.62Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+﻿@using System.Text.Json
+@model Webtest.Controllers.CheckoutVm
+
+@{
+    ViewData["Title"] = "Checkout";
+    var currency = string.IsNullOrWhiteSpace(Model?.Currency) ? "THB" : Model.Currency.ToUpper();
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+<style>
+    .ck{max-width:980px;margin:16px auto;padding:0 12px}
+    .stepper{display:flex;gap:10px;margin:12px 0 18px 0;flex-wrap:wrap}
+    .step{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff}
+    .step.active{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.2)}
+    .step .idx{width:22px;height:22px;border-radius:999px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+    .step.active .idx{background:#10b981;color:#fff}
+    .panel{display:none;border:1px solid #e5e7eb;border-radius:10px;padding:16px;background:#fff}
+    .panel.active{display:block}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .form-row{display:flex;flex-direction:column;gap:6px}
+    .form-row label{font-weight:600}
+    .form-row input,.form-row select{padding:10px;border:1px solid #d1d5db;border-radius:8px}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{border-bottom:1px solid #eee;padding:10px;text-align:left;vertical-align:top}
+    .totals{max-width:360px;margin-left:auto}
+    .totals .row{display:flex;justify-content:space-between;margin:6px 0}
+    .totals .grand{font-weight:800;font-size:18px}
+    .actions{display:flex;justify-content:space-between;margin-top:16px}
+    .btn{padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-secondary{background:#f3f4f6}
+    .btn-primary{background:#10b981;color:#fff}
+    .muted{color:#6b7280}
+    /* modal */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);align-items:center;justify-content:center;z-index:1000}
+    .modal.open{display:flex}
+    .modal-card{background:#fff;border-radius:12px;max-width:720px;width:94%;padding:16px;border:1px solid #e5e7eb}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .close{background:transparent;border:0;font-size:22px;cursor:pointer}
+    .chip{display:inline-flex;gap:6px;align-items:center;background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;padding:2px 8px;font-size:12px}
+</style>
+
+<div class="ck">
+    <h1>Checkout</h1>
+
+    <div class="stepper" id="stepper">
+        <div class="step active" data-step="1"><span class="idx">1</span> Login as guest</div>
+        <div class="step" data-step="2"><span class="idx">2</span> Review order</div>
+        <div class="step" data-step="3"><span class="idx">3</span> Payment method</div>
+        <div class="step" data-step="4"><span class="idx">4</span> Receipt</div>
+    </div>
+
+    <form id="ckForm" method="post" action="/Checkout/Confirm">
+        @Html.AntiForgeryToken()
+
+        <!-- STEP 1 -->
+        <div class="panel active" data-step="1">
+            <div class="grid-3">
+                <div class="form-row">
+                    <label for="CustomerName">Full name</label>
+                    <input id="CustomerName" name="CustomerName" value="@Model?.CustomerName" placeholder="ชื่อ-นามสกุล" required />
+                </div>
+                <div class="form-row">
+                    <label for="CustomerEmail">Email</label>
+                    <input id="CustomerEmail" type="email" name="CustomerEmail" value="@Model?.CustomerEmail" placeholder="your@email.com" required />
+                </div>
+                <div class="form-row">
+                    <label for="CustomerPhone">Phone</label>
+                    <input id="CustomerPhone" name="CustomerPhone" value="@Model?.CustomerPhone" placeholder="0812345678" required />
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px;">
+                <div class="form-row">
+                    <label for="ShippingType">Shipping</label>
+                    <select id="ShippingType" name="ShippingType">
+                        @if (Model?.ShippingType == "pickup") {
+                            <option value="pickup" selected>Pickup</option>
+                        } else {
+                            <option value="pickup">Pickup</option>
+                        }
+                        @if (Model?.ShippingType == "delivery") {
+                            <option value="delivery" selected>Delivery</option>
+                        } else {
+                            <option value="delivery">Delivery</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Schedule (optional)</label>
+                    <div style="display:flex;gap:8px;">
+                        <input id="ScheduleDate" name="ScheduleDate" type="date" value="@(Model?.ScheduleDate?.ToString("yyyy-MM-dd"))" />
+                        <input id="ScheduleTime" name="ScheduleTime" type="time" value="@Model?.ScheduleTime" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" disabled>Back</button>
+                <button type="button" class="btn btn-primary" id="to2">Next</button>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="panel" data-step="2">
+            <h3>Order items</h3>
+            <table class="table">
+                <thead><tr><th>Item</th><th style="width:80px;">Qty</th><th style="width:120px;">Unit</th><th style="width:120px;">Subtotal</th></tr></thead>
+                <tbody>
+                    @if (Model?.Items != null && Model.Items.Any())
+                    {
+                        foreach (var it in Model.Items)
+                        {
+                            var line = it.UnitPrice * it.Qty;
+                            <tr>
+                                <td>
+                                    <div style="font-weight:700;">@it.Name</div>
+                                    @if (it.Options != null && it.Options.Any())
+                                    {
+                                        <div class="muted" style="margin-top:4px;">
+                                            @foreach (var o in it.Options)
+                                            {
+                                                <span class="chip">@o.Name @((o.Price>0) ? ("+" + o.Price.ToString("0.00")) : "")</span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td>@it.Qty</td>
+                                <td>@it.UnitPrice.ToString("N2") @currency</td>
+                                <td>@line.ToString("N2") @currency</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="4" class="muted">No items</td></tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="totals">
+                <div class="row"><span>Subtotal</span><span>@Model?.Subtotal.ToString("N2") @currency</span></div>
+                <div class="row"><span>Tax (7%)</span><span>@Model?.Tax.ToString("N2") @currency</span></div>
+                <div class="row"><span>Service (5%)</span><span>@Model?.ServiceCharge.ToString("N2") @currency</span></div>
+                <div class="row grand"><span>Total</span><span>@Model?.Total.ToString("N2") @currency</span></div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" data-back>Back</button>
+                <button type="button" class="btn btn-primary" data-next>Next</button>
+            </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="panel" data-step="3">
+            <h3>Select payment method</h3>
+            <label style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+                <input type="radio" name="SelectedPaymentMethod" value="card" @(Model?.SelectedPaymentMethod=="card" ? "checked" : "") />
+                <i class="fa-solid fa-credit-card"></i> Card
+            </label>
+            <label style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+                <input type="radio" name="SelectedPaymentMethod" value="promptpay" @(Model?.SelectedPaymentMethod=="promptpay" ? "checked" : "") />
+                <i class="fa-solid fa-qrcode"></i> PromptPay
+            </label>
+            <label style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+                <input type="radio" name="SelectedPaymentMethod" value="cod" @(Model?.SelectedPaymentMethod=="cod" ? "checked" : "") />
+                <i class="fa-solid fa-truck"></i> COD
+            </label>
+
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" data-back>Back</button>
+                <button type="button" class="btn btn-primary" id="openReceipt">Next</button>
+            </div>
+        </div>
+
+        <!-- STEP 4 (Receipt Popup) -->
+        <div class="modal" id="receiptModal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 style="margin:0;">Receipt</h3>
+                    <button type="button" class="close" id="closeReceipt">&times;</button>
+                </div>
+
+                <div id="rcBody">
+                    <div style="display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;">
+                        <div>
+                            <div class="muted">Customer</div>
+                            <div id="rcName" style="font-weight:700;"></div>
+                            <div id="rcEmail"></div>
+                            <div id="rcPhone"></div>
+                            <div id="rcShip"></div>
+                            <div id="rcSchedule"></div>
+                        </div>
+                        <div class="totals">
+                            <div class="row"><span>Subtotal</span><span id="rcSub"></span></div>
+                            <div class="row"><span>Tax (7%)</span><span id="rcTax"></span></div>
+                            <div class="row"><span>Service (5%)</span><span id="rcSvc"></span></div>
+                            <div class="row grand"><span>Total</span><span id="rcTotal"></span></div>
+                            <div class="row"><span>Payment</span><span id="rcPay"></span></div>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top:12px;">Items</h4>
+                    <table class="table">
+                        <thead><tr><th>Item</th><th style="width:80px;">Qty</th><th style="width:120px;">Unit</th><th style="width:120px;">Subtotal</th></tr></thead>
+                        <tbody id="rcItems"></tbody>
+                    </table>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn btn-secondary" id="backTo3">Back</button>
+                    <button type="submit" class="btn btn-primary">Confirm &amp; Pay</button>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" name="Currency" value="@currency" />
+        <input type="hidden" id="ItemsJson" name="ItemsJson" value='@Html.Raw(JsonSerializer.Serialize(Model?.Items ?? new List<Webtest.Controllers.CheckoutItemVm>()))' />
+    </form>
+</div>
+
+<script>
+(function(){
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  const steps = Array.from(document.querySelectorAll('.stepper .step'));
+  let step = 1;
+
+  function go(n){
+    step = n;
+    panels.forEach(p => p.classList.toggle('active', Number(p.getAttribute('data-step'))===n));
+    steps.forEach(s => s.classList.toggle('active', Number(s.getAttribute('data-step'))===n));
+  }
+
+  // step1 validation — ใช้ RegExp constructor และใส่ @@ เพื่อให้ Razor output addsing จริง
+  function validStep1(){
+    const name = document.getElementById('CustomerName').value.trim();
+    const email = document.getElementById('CustomerEmail').value.trim();
+    const phone = document.getElementById('CustomerPhone').value.trim();
+
+    if (!name) { alert('กรุณากรอกชื่อ'); return false; }
+
+    const emailRe = new RegExp("^\\S+@@\\S+\\.\\S+$");
+    if (!emailRe.test(email)) { alert('อีเมลไม่ถูกต้อง'); return false; }
+
+    if (phone.length < 8) { alert('เบอร์โทรไม่ถูกต้อง'); return false; }
+    return true;
+  }
+
+  document.getElementById('to2')?.addEventListener('click', ()=>{ if(validStep1()) go(2); });
+  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', ()=> go(step-1)));
+  document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', ()=> go(step+1)));
+
+  // Receipt modal
+  const modal = document.getElementById('receiptModal');
+  const openReceipt = document.getElementById('openReceipt');
+  const closeReceipt = document.getElementById('closeReceipt');
+  const backTo3 = document.getElementById('backTo3');
+
+  function fmt(n){ return Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  function fillReceipt(){
+    const name = document.getElementById('CustomerName').value.trim();
+    const email = document.getElementById('CustomerEmail').value.trim();
+    const phone = document.getElementById('CustomerPhone').value.trim();
+    const ship = document.getElementById('ShippingType').value;
+    const sd = document.getElementById('ScheduleDate').value;
+    const st = document.getElementById('ScheduleTime').value;
+
+    document.getElementById('rcName').textContent = name || '-';
+    document.getElementById('rcEmail').textContent = email || '-';
+    document.getElementById('rcPhone').textContent = phone || '-';
+    document.getElementById('rcShip').textContent = 'Shipping: ' + ship;
+    document.getElementById('rcSchedule').textContent = (sd||st) ? `Schedule: ${sd||'-'} ${st||''}` : '';
+
+    const currency = "@currency";
+    let items = [];
+    try { items = JSON.parse(document.getElementById('ItemsJson').value || '[]'); } catch {}
+    const tbody = document.getElementById('rcItems');
+    tbody.innerHTML = '';
+
+    let subtotal = 0;
+    (items||[]).forEach(it=>{
+      const qty = Number(it.Qty ?? it.qty ?? 1);
+      const unit = Number(it.UnitPrice ?? it.unitPrice ?? 0);
+      const sub = qty*unit;
+      subtotal += sub;
+
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      td1.innerHTML = `<div style="font-weight:700;">${it.Name || it.name || ''}</div>`;
+
+      const opts = it.Options ?? it.options ?? [];
+      if (Array.isArray(opts) && opts.length){
+        const wrap = document.createElement('div');
+        wrap.className = 'muted';
+        wrap.style.marginTop = '4px';
+        wrap.innerHTML = opts.map(o => `<span class="chip">${o.Name || ''}${(o.Price>0)? ' +'+fmt(o.Price):''}</span>`).join(' ');
+        td1.appendChild(wrap);
+      }
+
+      const td2 = document.createElement('td'); td2.textContent = qty;
+      const td3 = document.createElement('td'); td3.textContent = `${fmt(unit)} ${currency}`;
+      const td4 = document.createElement('td'); td4.textContent = `${fmt(sub)} ${currency}`;
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+      tbody.appendChild(tr);
+    });
+
+    const tax = subtotal*0.07, svc=subtotal*0.05, total=subtotal+tax+svc;
+    document.getElementById('rcSub').textContent = `${fmt(subtotal)} ${currency}`;
+    document.getElementById('rcTax').textContent = `${fmt(tax)} ${currency}`;
+    document.getElementById('rcSvc').textContent = `${fmt(svc)} ${currency}`;
+    document.getElementById('rcTotal').textContent = `${fmt(total)} ${currency}`;
+
+    const pay = document.querySelector('input[name="SelectedPaymentMethod"]:checked')?.value || '-';
+    document.getElementById('rcPay').textContent = pay.toUpperCase();
+  }
+
+  openReceipt?.addEventListener('click', ()=>{
+    const paySelected = document.querySelector('input[name="SelectedPaymentMethod"]:checked');
+    if (!paySelected){ alert('กรุณาเลือกวิธีชำระเงิน'); return; }
+    fillReceipt();
+    modal.classList.add('open');
+  });
+  closeReceipt?.addEventListener('click', ()=> modal.classList.remove('open'));
+  backTo3?.addEventListener('click', ()=> modal.classList.remove('open'));
+  modal.addEventListener('click', e=>{ if (e.target === modal) modal.classList.remove('open'); });
+
+})();
+</script>

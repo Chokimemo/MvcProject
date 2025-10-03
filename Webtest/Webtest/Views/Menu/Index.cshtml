@@ -1,0 +1,36 @@
+﻿@model YourNamespace.Controllers.MenuVm
+@{
+    ViewData["Title"] = "Menu";
+}
+<h1>@Model.ShopName</h1>
+
+<div class="row">
+    @foreach (var food in Model.Foods)
+    {
+        <div class="col-md-4" style="margin-bottom:20px;">
+            <div class="card">
+                @if (!string.IsNullOrEmpty(food.ImageUrl))
+                {
+                    <img src="@food.ImageUrl" class="card-img-top" alt="@food.Name" style="max-height:200px; object-fit:cover;" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@food.Name (@food.Price.ToString("0.##"))</h5>
+                    @if (!string.IsNullOrEmpty(food.Description))
+                    {
+                        <p class="card-text">@food.Description</p>
+                    }
+                    @if (food.Choices != null && food.Choices.Any())
+                    {
+                        <p><strong>Options:</strong></p>
+                        <ul>
+                            @foreach (var c in food.Choices)
+                            {
+                                <li>@c.Name @((c.Price > 0) ? $"(+{c.Price:0.##})" : "")</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
